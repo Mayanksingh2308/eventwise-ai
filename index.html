@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventWise AI – Smart Event Planning Assistant for India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #5B2C6F;
+  --primary-dark: #3D1A4A;
+  --accent: #E8A838;
+  --accent-soft: #FDF3E0;
+  --bg: #F8F6F9;
+  --card: #FFFFFF;
+  --text: #1A1220;
+  --muted: #6B5F72;
+  --border: #E8E0ED;
+  --success: #1B7A4A;
+  --shadow: 0 10px 40px rgba(91,44,111,0.09);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+h1,h2,h3,h4 { font-family:'Playfair Display',Georgia,serif; }
+
+/* NAV */
+nav { position:fixed; top:0; width:100%; background:rgba(248,246,249,0.93); backdrop-filter:blur(14px); z-index:1000; border-bottom:1px solid var(--border); }
+.nav-inner { max-width:1200px; margin:0 auto; padding:0.95rem 1.5rem; display:flex; justify-content:space-between; align-items:center; }
+.logo { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--primary); }
+.logo span { color:var(--accent); }
+.nav-cta { background:var(--primary); color:#fff; padding:0.5rem 1.25rem; border-radius:50px; font-weight:600; font-size:0.88rem; text-decoration:none; transition:0.25s; }
+.nav-cta:hover { background:var(--primary-dark); }
+
+/* HERO */
+.hero { padding:7.8rem 1.5rem 3.5rem; text-align:center; background:radial-gradient(ellipse at 20% 40%,rgba(232,168,56,0.12) 0%,transparent 55%),radial-gradient(ellipse at 80% 15%,rgba(91,44,111,0.08) 0%,transparent 50%),var(--bg); }
+.hero-badge { display:inline-block; background:var(--accent-soft); color:var(--primary); padding:0.32rem 1rem; border-radius:50px; font-size:0.8rem; font-weight:600; margin-bottom:1.1rem; }
+.hero h1 { font-size:clamp(2.2rem,5vw,3.3rem); line-height:1.15; margin-bottom:1rem; }
+.hero h1 span { background:linear-gradient(135deg,var(--primary),#8E44AD); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero p { font-size:1.1rem; color:var(--muted); max-width:640px; margin:0 auto 1.8rem; }
+.event-types { display:flex; flex-wrap:wrap; gap:0.6rem; justify-content:center; margin-top:0.5rem; }
+.etype { background:#fff; border:1.5px solid var(--border); padding:0.45rem 1rem; border-radius:50px; font-size:0.82rem; font-weight:600; color:var(--muted); cursor:default; }
+
+/* MAIN */
+.main { max-width:1140px; margin:0 auto 4rem; padding:0 1.4rem; }
+.card { background:var(--card); border-radius:20px; box-shadow:var(--shadow); border:1px solid var(--border); overflow:hidden; }
+.card-head { background:linear-gradient(135deg,var(--primary),#7D3C98); color:#fff; padding:1.5rem 1.8rem; }
+.card-head h2 { font-size:1.45rem; margin-bottom:0.2rem; }
+.card-head p { opacity:0.9; font-size:0.9rem; }
+
+.form-wrap { padding:1.6rem 1.8rem; }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.15rem; margin-bottom:1.4rem; }
+label { display:block; font-weight:600; font-size:0.84rem; margin-bottom:0.3rem; }
+input, select, textarea { width:100%; padding:0.72rem 0.9rem; border:1.5px solid var(--border); border-radius:10px; font-size:0.92rem; font-family:inherit; background:#FAFAFA; transition:0.2s; }
+input:focus, select:focus, textarea:focus { outline:none; border-color:var(--primary); background:#fff; box-shadow:0 0 0 3px rgba(91,44,111,0.1); }
+textarea { resize:vertical; min-height:70px; }
+
+.btn-gen { width:100%; padding:1.05rem; background:linear-gradient(135deg,var(--primary),#7D3C98); color:#fff; border:none; border-radius:12px; font-size:1.05rem; font-weight:600; cursor:pointer; transition:0.3s; box-shadow:0 8px 24px rgba(91,44,111,0.22); }
+.btn-gen:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(91,44,111,0.32); }
+.btn-gen:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
+
+/* LOADING & RESULTS */
+.loading { display:none; text-align:center; padding:2.5rem; }
+.loading.active { display:block; }
+.spinner { width:42px; height:42px; border:3.5px solid var(--accent-soft); border-top-color:var(--primary); border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 0.8rem; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.results { display:none; animation:fadeIn 0.4s ease; }
+.results.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.res-head { padding:1.3rem 1.8rem 0.5rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.7rem; }
+.res-head h3 { font-size:1.25rem; color:var(--primary); }
+.pills { display:flex; gap:0.4rem; flex-wrap:wrap; }
+.pill { background:var(--accent-soft); color:var(--primary-dark); padding:0.25rem 0.75rem; border-radius:50px; font-size:0.74rem; font-weight:600; }
+
+.tabs { display:flex; gap:0.3rem; padding:0.8rem 1.4rem 0; flex-wrap:wrap; border-bottom:1px solid var(--border); }
+.tab { padding:0.6rem 1.1rem; border:none; background:transparent; border-radius:8px 8px 0 0; font-weight:600; font-size:0.86rem; color:var(--muted); cursor:pointer; transition:0.2s; }
+.tab.active { background:var(--primary); color:#fff; }
+.tab:hover:not(.active) { background:var(--accent-soft); color:var(--primary); }
+
+.panel { display:none; padding:1.5rem 1.8rem 1.9rem; }
+.panel.active { display:block; }
+
+.note { background:var(--accent-soft); border-left:4px solid var(--accent); padding:0.8rem 1rem; border-radius:0 8px 8px 0; font-size:0.86rem; color:var(--muted); margin-bottom:1.2rem; }
+
+.item { display:flex; gap:0.9rem; padding:0.9rem 0; border-bottom:1px solid #F0EAF3; align-items:flex-start; }
+.item:last-child { border-bottom:none; }
+.check { width:20px; height:20px; border:2px solid var(--accent); border-radius:5px; flex-shrink:0; margin-top:2px; cursor:pointer; position:relative; }
+.check.done { background:var(--success); border-color:var(--success); }
+.check.done::after { content:'✓'; color:#fff; font-size:12px; position:absolute; top:-1px; left:3px; }
+.item-body h4 { font-size:0.98rem; font-family:'Inter',sans-serif; font-weight:600; margin-bottom:0.18rem; }
+.item-body p { font-size:0.86rem; color:var(--muted); }
+.phase { display:inline-block; background:var(--accent-soft); color:var(--primary); font-size:0.68rem; font-weight:700; padding:0.14rem 0.5rem; border-radius:20px; margin-bottom:0.25rem; }
+.role-tag { display:inline-block; background:var(--primary); color:#fff; font-size:0.72rem; font-weight:600; padding:0.18rem 0.6rem; border-radius:20px; margin-top:0.3rem; }
+.time { min-width:100px; font-weight:700; font-size:0.86rem; color:var(--primary); flex-shrink:0; }
+
+.vcard { background:#FAF7FC; border:1px solid var(--border); border-radius:12px; padding:1.05rem 1.2rem; margin-bottom:0.9rem; }
+.vcard h4 { font-size:1rem; font-family:'Inter',sans-serif; color:var(--primary); margin-bottom:0.3rem; }
+.vmeta { display:flex; flex-wrap:wrap; gap:0.4rem; margin:0.4rem 0 0.5rem; }
+.vtag { background:#fff; border:1px solid var(--border); padding:0.18rem 0.55rem; border-radius:20px; font-size:0.72rem; font-weight:600; color:var(--muted); }
+.vtag.price { background:var(--accent-soft); color:var(--primary-dark); border-color:transparent; }
+.vcard p { font-size:0.85rem; color:var(--muted); }
+
+.bgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0.8rem; margin-bottom:1.2rem; }
+.bcard { background:var(--accent-soft); border-radius:12px; padding:1rem; text-align:center; }
+.bcard .amt { font-size:1.25rem; font-weight:700; color:var(--primary); }
+.bcard .lbl { font-size:0.78rem; color:var(--muted); margin-top:0.12rem; }
+
+footer { background:var(--primary-dark); color:#fff; text-align:center; padding:2.2rem 1.4rem; }
+footer h3 { font-size:1.2rem; margin-bottom:0.3rem; }
+footer p { opacity:0.75; font-size:0.86rem; }
+
+@media(max-width:640px){
+  .hero{padding:6.8rem 1.2rem 2.5rem;}
+  .form-wrap,.panel{padding:1.15rem;}
+  .tabs{padding:0.6rem 0.8rem 0;}
+  .res-head{padding:1.1rem 1.15rem 0.3rem;}
+}
+.prog{height:10px;background:#EFE8F3;border-radius:9px;overflow:hidden;margin:.4rem 0 1rem}.prog i{display:block;height:100%;width:0;background:var(--success);transition:.3s}
+.bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:.85rem;font-weight:600}.bar select{width:auto}
+.item.done h4{text-decoration:line-through;opacity:.55}.late{color:#B3261E;font-weight:700}.cat{display:inline-block;background:var(--primary);color:#fff;font-size:.66rem;font-weight:700;padding:.12rem .5rem;border-radius:20px;margin-left:.3rem}
+.btn2{display:inline-block;padding:.4rem .8rem;border:1.5px solid var(--primary);color:var(--primary);background:#fff;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:none;margin:.2rem .3rem 0 0}.btn2:hover,.btn2.on{background:var(--primary);color:#fff}
+.vph{height:170px;border-radius:10px;background:linear-gradient(135deg,#7D3C98,#E8A838);margin-bottom:.7rem;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem}.vph img{width:100%;height:100%;object-fit:cover}
+.vcard iframe{width:100%;height:240px;border:0;border-radius:10px;margin-top:.6rem}.brow{display:grid;grid-template-columns:150px 1fr 110px;gap:.6rem;align-items:center;font-size:.85rem;padding:.4rem 0}.bb{height:9px;background:#EFE8F3;border-radius:9px}.bb i{display:block;height:100%;background:var(--accent);border-radius:9px}
+#pout{min-height:140px;font-size:.88rem}.sm{font-size:.78rem;color:var(--muted)}
+@media print{nav,.form-wrap,.tabs,.btn2,.hero{display:none}.panel{display:block!important}}
+.hero{background:radial-gradient(circle at 15% 20%,rgba(232,168,56,.3),transparent 45%),radial-gradient(circle at 85% 10%,rgba(142,68,173,.28),transparent 45%),linear-gradient(180deg,#F1E6F7,var(--bg));padding-bottom:3.5rem}
+.hero h1{font-size:clamp(2.4rem,6vw,4.1rem)}.chips{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin:1.4rem 0}
+.chip{background:#fff;border:1.5px solid var(--border);border-radius:50px;padding:.55rem 1.1rem;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit;color:var(--primary-dark);box-shadow:0 4px 14px rgba(91,44,111,.08);transition:.2s}.chip:hover{background:var(--primary);color:#fff;transform:translateY(-2px)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;max-width:900px;margin:1.8rem auto 0;text-align:left}.feat{background:rgba(255,255,255,.8);border:1px solid var(--border);border-radius:16px;padding:.95rem;font-size:.82rem;color:var(--muted)}.feat b{display:block;color:var(--primary);font-size:.95rem;margin-bottom:.15rem}
+.card{border-radius:26px;box-shadow:0 24px 70px rgba(91,44,111,.15)}.card-head{background:linear-gradient(135deg,#3D1A4A,#7D3C98 62%,#B9770E);padding:1.9rem 2rem}.card-head h2{font-size:1.7rem}
+.tabs{position:sticky;top:58px;background:#fff;z-index:5;padding:.8rem 1.4rem;gap:.4rem}.tab{border-radius:50px;padding:.55rem 1.1rem;background:#F5EFF8}.tab.active{box-shadow:0 6px 16px rgba(91,44,111,.3)}
+.item{padding:.9rem .8rem;border-radius:12px;border-bottom:none;margin-bottom:.3rem;transition:.2s}.item:hover{background:#FAF6FC}.check{border-radius:7px;width:22px;height:22px}
+.time{background:var(--accent-soft);color:var(--primary-dark);border-radius:10px;padding:.4rem .6rem;min-width:170px;text-align:center;font-size:.8rem;align-self:flex-start}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}.rgrid .item{background:#FAF7FC;border:1px solid var(--border);margin:0}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}.vcard{margin:0;border-top:4px solid var(--accent);background:#fff;box-shadow:0 8px 24px rgba(91,44,111,.08);transition:.2s}.vcard:hover{transform:translateY(-3px)}
+.why{font-size:.84rem;color:var(--muted)}.fit{font-size:.82rem;color:var(--primary-dark);background:var(--accent-soft);border-radius:8px;padding:.45rem .6rem;margin:.5rem 0}
+@media(max-width:640px){.tabs{top:52px}.time{min-width:120px}}
+</style>
+</head>
+<body>
+<nav><div class="nav-inner"><div class="logo">✦ EventWise <span>AI</span></div><a href="#planner" class="nav-cta">Plan an Event</a></div></nav>
+<section class="hero">
+  <div class="hero-badge">Works for any event</div>
+  <h1>Plan Any Event in India<br><span>Smarter &amp; Faster</span></h1>
+  <p>Dated checklists, a schedule built around your timings, a team plan and real venues with maps, all personalised to your event.</p>
+  <div class="chips"><button class="chip" onclick="pick('Wedding')">💍 Wedding</button><button class="chip" onclick="pick('College Fest')">🎓 College Fest</button><button class="chip" onclick="pick('Hackathon')">💻 Hackathon</button><button class="chip" onclick="pick('Corporate Event')">🏢 Corporate</button><button class="chip" onclick="pick('Birthday Party')">🎂 Birthday</button><button class="chip" onclick="pick('Product Launch')">🚀 Product Launch</button><button class="chip" onclick="pick('Other Event')">🎪 Any other event</button></div>
+  <div class="feats"><div class="feat"><b>📋 Dated checklist</b>30 to 40 tasks counted back from your date</div><div class="feat"><b>⏱️ Smart schedule</b>Built from your start time and duration</div><div class="feat"><b>👥 Team plan</b>Roles sized to your guests and level</div><div class="feat"><b>📍 Real venues</b>Ranked for your city, crowd and level</div></div>
+</section>
+<section class="main" id="planner"><div class="card">
+  <div class="card-head"><h2>Create Your Event Plan</h2><p>Fill in your details. Everything below is personalised to them.</p></div>
+  <div class="form-wrap"><div class="form-grid">
+    <div><label>Event Type *</label><select id="eventType" onchange="updateForm()"></select></div>
+    <div><label>Event Name / Title</label><input id="eventName" placeholder="e.g. Priya &amp; Arjun Wedding / TechVista 2027"></div>
+    <div><label>City</label><select id="city" onchange="document.getElementById('cc').style.display=this.value=='Other City'?'block':'none'"></select><input id="cc" placeholder="Type your city" style="display:none;margin-top:.4rem"></div>
+    <div><label>Guests / Participants</label><input type="number" id="guests" value="200" min="5" max="50000"></div>
+    <div><label>Budget Level</label><select id="budget"><option value="0">Budget-Friendly</option><option value="1" selected>Moderate</option><option value="2">Premium</option><option value="3">Luxury</option></select></div>
+    <div><label>Start Time</label><input type="time" id="st" value="10:00"></div><div><label>Event Duration</label><select id="dur"><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8" selected>8 hours (full day)</option><option value="12">12 hours</option><option value="24">24 hours</option></select></div>
+    <div><label>Event Date</label><input type="date" id="eventDate"></div>
+    <div><label id="label1"></label><select id="field1"></select></div>
+    <div><label id="label2"></label><select id="field2"></select></div>
+  </div><button class="btn-gen" id="genBtn" onclick="generatePlan()">✦ Generate Complete Event Plan</button></div>
+  <div class="loading" id="loading"><div class="spinner"></div><p>Creating your personalised event plan...</p></div>
+  <div class="results" id="results">
+    <div class="res-head"><h3 id="resTitle"></h3><div class="pills" id="pills"></div></div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('checklist',this)">📋 Checklist</button>
+      <button class="tab" onclick="showTab('schedule',this)">🗓️ Schedule</button>
+      <button class="tab" onclick="showTab('roles',this)">👥 Responsibilities</button>
+      <button class="tab" onclick="showTab('vendors',this)">🏨 Venues</button>
+    </div>
+    <div id="checklist" class="panel active"></div><div id="schedule" class="panel"></div><div id="roles" class="panel"></div><div id="vendors" class="panel"></div>
+  </div>
+</div></section>
+<footer><h3>EventWise AI</h3><p>Smart event planning for every occasion across India</p><p style="margin-top:.45rem;opacity:.55;font-size:.8rem">Student Mini Project • Generative AI Powered</p></footer>
+<script>
+const $=id=>document.getElementById(id);
+const CITIES='Delhi NCR,Mumbai,Bangalore,Hyderabad,Chennai,Kolkata,Pune,Jaipur,Ahmedabad,Chandigarh,Goa,Other City'.split(',');
+const CM={'Delhi NCR':1.2,Mumbai:1.25,Bangalore:1.2,Hyderabad:1,Chennai:1,Kolkata:.95,Pune:1,Goa:1.15,Jaipur:.95,Ahmedabad:.9,Chandigarh:.9,'Other City':.85};
+const U=`16|Planning|Define goal, audience and success measures
+16|Planning|Set total budget and name one owner for every area
+14|Venue|Shortlist 3 venues, visit them and compare written quotes
+12|Venue|Book venue and read the contract: cancellation, power, parking, timings
+12|Permits|Check police, fire NOC, municipal and loudspeaker permissions; ask the venue if music licences (PPL/IPRS) are needed, as rules for weddings are disputed; excise licence if serving alcohol
+10|Vendors|Book caterer, decor, AV and photographer with written agreements
+10|Insurance|Arrange event insurance and review vendor contracts
+8|Marketing|Create invite or registration link and promotion plan
+8|Guests|Build guest list and RSVP tracker
+6|Catering|Menu tasting; collect dietary needs (veg, Jain, allergies)
+6|Logistics|Plan transport, parking and accommodation for guests and VIPs
+5|AV|Confirm sound, lights, projection, mics, internet and generator backup
+4|Staff|Recruit and brief staff or volunteers; share role cards
+3|Safety|Safety plan: exits, crowd flow, first aid, security, fire extinguishers
+3|Accessibility|Wheelchair access, signage, clean restrooms, drinking water
+2|Guests|Send reminders; give final headcount to caterer and venue
+1|Run sheet|Final run sheet, vendor contact list, full walkthrough
+1|Payments|Clear balances; keep cash for tips and emergencies
+0|Day-of|Early setup check, registration desk, vendor arrivals, photo coverage
+0|Day-of|Emergency kit, medical contact and weather backup ready
+-1|Post-event|Thank-you messages, vendor feedback, return rentals
+-1|Finance|Settle payments and compare budget with actuals
+-2|Review|Collect feedback and photos; write lessons learned`;
+const E={
+Wedding:{r:[3000,6000,12000,25000],l1:'Theme',o1:'Traditional Indian,Modern Fusion,Royal / Grand,Minimalist,Destination',l2:'Functions',o2:'Full (Mehendi+Sangeet+Wedding+Reception),Wedding + Reception,Intimate Ceremony',v:'HPO',
+b:'Venue & Catering:38,Decor & Floral:12,Photo & Video:10,Outfits & Jewellery:14,Entertainment:7,Invites & Gifts:4,Travel & Stay:5,Planner:4,Contingency:6',
+x:`52|Planning|Agree budget, guest count and style with both families
+48|Planning|Fix date and muhurat with the priest
+44|Venue|Book wedding venue and a hotel room block for outstation guests
+40|Vendors|Book photographer, videographer and wedding planner
+36|Vendors|Book caterer; plan menus for each function
+30|Attire|Order outfits and jewellery; schedule fittings
+24|Vendors|Book decorator, florist, mehendi and makeup artists, DJ or band
+16|Rituals|Pandit, puja items list, baraat arrangements
+10|Guests|Send invites; arrange travel and pickups for guests
+6|Legal|Marriage registration documents and witnesses ready
+2|Guests|Seating plan, return gifts and welcome hampers packed`,
+s:`07:00|Vendor load-in|Decor, catering and florists arrive
+09:00|Getting ready|Bridal and groom parties, coverage starts
+11:00|Ceremony|Main rituals
+13:00|Lunch and family photos|Group photos
+19:00|Reception|Entry, speeches, cake, dinner
+21:30|Celebrations|Dance and late snacks`,
+ro:`Vision, budget, approvals|Major decisions|Couple
+Bride-side guests and rituals|Invites and family coordination|Bride's Family
+Groom-side guests and logistics|Outstation hosting|Groom's Family
+Vendor management and day-of control|Master timeline, crisis handling|Wedding Planner
+Decor, catering, photo and video|Delivery as per contracts|Vendor Teams`},
+'College Fest':{r:[150,300,600,1000],l1:'Fest Type',o1:'Cultural + Technical,Pure Cultural,Technical,Sports Fest',l2:'Number of Days',o2:'1 Day,2-3 Days,Full Week',v:'AOC',
+b:'Artists / Pro Night:30,Venue & Infrastructure:20,Marketing & Printing:14,Prizes & Certificates:12,Food & Hospitality:10,Tech & Sound:4,Contingency:10',
+x:`20|Planning|Form core committee and get college approval
+16|Sponsors|Prepare sponsorship deck and approach brands
+14|Lineup|Finalise competitions, workshops, pro-night artist and judges
+12|Permits|Police, fire and noise permissions; check exam calendar
+8|Registrations|Open online registrations and early-bird passes
+6|Marketing|Campus ambassadors, posters and social media push
+3|Logistics|Stalls, power backup, stage, ID cards and wristbands
+2|Hospitality|Artist and judge travel, stay and green room`,
+s:`Day 1 AM|Inauguration|Chief guest and short performances
+Day 1 PM|Competitions begin|Technical and cultural in parallel
+Day 1 Eve|Pro Night|Main performance
+Day 2|Events and workshops|Competitions continue
+Day 3|Finals and prizes|Closing ceremony`,
+ro:`Overall leadership|Decisions, guest relations|Fest Convenor
+Budget and sponsorship|Money in and out|Finance Head
+Events and artists|Lineup and hospitality|Cultural / Tech Secretary
+Venue, power, security|On-ground operations|Logistics Head
+Publicity and registrations|Social media, footfall|Marketing Head
+Volunteers and helpdesk|Crowd support|Volunteer Coordinator`},
+Hackathon:{r:[600,1200,2500,4000],l1:'Format',o1:'24-36 Hour,48 Hour,Online / Hybrid',l2:'Expected Teams',o2:'Under 30,30-80,80-150,150+',v:'CH',
+b:'Prizes & Swag:35,Food & Venue:22,Marketing:12,Tech & Infrastructure:12,Mentors & Judges:9,Contingency:10',
+x:`12|Planning|Define tracks, problem statements, rules and judging rubric
+10|Sponsors|Secure sponsors, prizes and cloud credits
+8|Tech|Test Wi-Fi bandwidth, power strips and backup internet
+6|Registrations|Open applications; shortlist and confirm teams
+6|Mentors|Invite mentors and judges; share schedule
+3|Tech|Set up submission platform and scoring sheets
+2|Logistics|Plan 24x7 food, rest zone and swag; certificates ready`,
+s:`Hour 0|Check-in and opening|Rules and tracks
+Hour 1-2|Ideation|Mentors refine ideas
+Hour 2-20|Build phase|Coding and mentoring, meals
+Hour 20-22|Submission|Code freeze
+Hour 22-26|Judging and demos|Pitches and Q&A
+Final|Results|Prizes and networking`,
+ro:`Vision and partnerships|Sponsors, judges|Lead Organiser
+Wi-Fi, power, submission portal|Technical backbone|Tech Lead
+Mentors and participant support|Schedule and help|Experience Lead
+Food, swag, venue|Physical logistics|Operations Lead
+Outreach and applications|Registrations|Growth Lead`},
+'Corporate Event':{r:[1500,3000,6000,10000],l1:'Event Nature',o1:'Conference,Team Offsite,Awards Night,Workshop',l2:'Number of Days',o2:'Half / Full Day,2 Days,Multi-day',v:'HC',
+b:'Venue & F&B:42,AV & Production:18,Speakers & Travel:14,Branding & Gifts:10,Registration & Staff:6,Contingency:10',
+x:`14|Planning|Fix agenda, speakers and run of show
+10|Speakers|Confirm speakers; travel, stay and briefing
+8|Registration|Registration page, badges and dietary form
+6|Branding|Banners, standees, templates and gifts
+2|Tech|Tech rehearsal: slides, mics, hybrid link, recording`,
+s:`09:00|Registration and tea|Badges and networking
+10:00|Welcome and keynote|Leadership address
+11:00|Sessions|Workshops and talks
+13:00|Lunch|Networking
+14:00|Panels and breakouts|Continued programme
+16:30|Closing|Summary and next steps`,
+ro:`Content and agenda|Speakers, messaging|Event Lead / HR
+Venue, F&B, logistics|Operations|Admin Team
+Stage and technical|AV delivery|Production Partner
+Registration and guest flow|Arrival experience|Coordinators`},
+'Birthday Party':{r:[600,1200,2500,5000],l1:'Theme',o1:'Casual / Fun,Elegant Dinner,Kids Theme,Surprise Party',l2:'Venue Type',o2:'Home / Society,Banquet / Lounge,Restaurant,Outdoor',v:'HO',
+b:'Venue & Food:50,Cake & Decor:18,Entertainment:12,Return Gifts:10,Buffer:10',
+x:`8|Planning|Choose theme, guest list and budget
+6|Venue|Book venue or restaurant private room
+4|Food|Order cake; plan menu with kids, veg and Jain options
+3|Decor|Decor, balloons, props, playlist and games
+2|Guests|Send invites on WhatsApp and track RSVPs`,
+s:`Arrival|Guests come in|Welcome drinks
++45 min|Cake cutting|Photos
+Next 1-2 hrs|Food and mingling|Main celebration
+Later|Music and games|As per age group`,
+ro:`Plan and budget|Vision|Host and family
+Venue and food|Bookings|Main Organiser
+Decor and cake|Visuals|Assigned Friend
+Music and photos|Playlist, coverage|Another Friend`},
+'Product Launch':{r:[2000,4000,8000,15000],l1:'Launch Type',o1:'Product,App,Brand Event',l2:'Audience',o2:'Media + Customers,Internal + Partners,Public',v:'HCA',
+b:'Venue & F&B:32,Production & AV:25,Branding & Kits:15,Promotion:15,Content & Video:5,Contingency:8',
+x:`16|Planning|Define launch story, key message and demo flow
+10|Media|Press list, influencer invites and embargo plan
+8|Production|Stage design, reveal moment, demo units
+4|Content|Press kit, social posts, launch video and FAQs
+2|Tech|Rehearse demo with backup device; live-stream test`,
+s:`18:30|Registration|Guests arrive
+19:15|Welcome|Host sets context
+19:30|Product reveal|Demo
+20:00|Panel and Q&A|Conversation
+20:30|Networking|Drinks and close`,
+ro:`Story and content|Demo and speakers|Product / Marketing Lead
+Production and venue|Stage and tech|Agency Partner
+Guests and media|Invites and on-site flow|Events Coordinator`},
+'Other Event':{r:[800,1500,3000,6000],l1:'Event Kind',o1:'Concert,Exhibition,Religious / Puja,Anniversary,Baby Shower,Sports Tournament,Charity,Other',l2:'Number of Days',o2:'Few hours,Full day,Multi-day',v:'HPCOA',
+b:'Venue:30,Food & Hospitality:25,Decor & Production:15,Marketing & Invites:10,Entertainment:10,Contingency:10',
+x:`12|Planning|Write an event brief: purpose, audience and format
+8|Vendors|Book core vendors for your event kind
+4|Content|Programme, announcements and signage`,
+s:`Start|Arrival and welcome|Registration
+Mid|Main programme|Core activity
+Later|Food and networking|Hospitality
+End|Closing|Thanks and send-off`,
+ro:`Overall owner|Decisions and budget|Organiser
+Venue and vendors|Bookings|Operations Lead
+Guests and content|Invites and programme|Coordinator`}};
+const VT={H:'Hotel / Banquet',P:'Palace / Heritage',C:'Convention / Exhibition',O:'Outdoor / Grounds',A:'Arena / Auditorium'};
+const V={'Delhi NCR':'ITC Maurya~Chanakyapuri~H;The Leela Palace New Delhi~Chanakyapuri~H;Taj Palace New Delhi~Diplomatic Enclave~H;Bharat Mandapam~Pragati Maidan~C;India Habitat Centre~Lodhi Road~C;Jawaharlal Nehru Stadium~Lodhi Road~A',
+Mumbai:'Taj Mahal Palace Hotel~Colaba~H;Taj Lands End~Bandra~H;JW Marriott Mumbai Juhu~Juhu~H;Jio World Convention Centre~BKC~C;NSCI Dome~Worli~A;National Centre for the Performing Arts~Nariman Point~A',
+Bangalore:'ITC Gardenia~Residency Road~H;Taj West End~Race Course Road~H;Bangalore Palace~Vasanth Nagar~P;Bangalore International Exhibition Centre~Tumkur Road~C;Sree Kanteerava Stadium~Kasturba Road~A',
+Hyderabad:'Falaknuma Palace~Engine Bowli~P;Taj Krishna~Banjara Hills~H;Hyderabad International Convention Centre~HITEC City~C;Chowmahalla Palace~Khilwat~P;Ramoji Film City~Hayathnagar~O;HITEX Exhibition Centre~Madhapur~C',
+Chennai:'ITC Grand Chola~Guindy~H;Taj Coromandel~Nungambakkam~H;Chennai Trade Centre~Nandambakkam~C;DakshinaChitra~ECR~O;Jawaharlal Nehru Indoor Stadium~Park Town~A',
+Kolkata:'Taj Bengal~Alipore~H;ITC Royal Bengal~EM Bypass~H;Biswa Bangla Convention Centre~New Town~C;Science City Kolkata~EM Bypass~C;Netaji Indoor Stadium~Maidan~A',
+Pune:'JW Marriott Hotel Pune~Senapati Bapat Road~H;Conrad Pune~Mangaldas Road~H;The Ritz-Carlton Pune~Yerwada~H;Aga Khan Palace~Yerwada~P;Shree Shiv Chhatrapati Sports Complex~Balewadi~A',
+Jaipur:'Rambagh Palace~Bhawani Singh Road~P;Jai Mahal Palace~Jacob Road~P;City Palace Jaipur~Old City~P;Jaipur Exhibition and Convention Centre~Sitapura~C;Fairmont Jaipur~Kukas~H',
+Ahmedabad:'Hyatt Regency Ahmedabad~Ashram Road~H;ITC Narmada~Vastrapur~H;Sabarmati Riverfront~Ellis Bridge~O;Gujarat Science City~Sola~C;Narendra Modi Stadium~Motera~A;Mahatma Mandir~Gandhinagar~C',
+Chandigarh:'Taj Chandigarh~Sector 17~H;JW Marriott Chandigarh~Sector 35~H;Tagore Theatre~Sector 18~A;Rock Garden of Chandigarh~Sector 1~O;Sukhna Lake~Sector 1~O',
+Goa:'Taj Fort Aguada Resort~Sinquerim~H;Grand Hyatt Goa~Bambolim~H;The Leela Goa~Cavelossim~H;Kala Academy~Panaji~A;Fort Aguada~Candolim~O;Park Hyatt Goa~Cansaulim~H'};
+let S={};
+const LN=['Budget-Friendly','Moderate','Premium','Luxury'],PF=['OACHP','HCOAP','HPCOA','PHCOA'];
+const fm=n=>n>=1e7?(n/1e7).toFixed(1)+' Cr':n>=1e5?(n/1e5).toFixed(1)+' L':Math.round(n).toLocaleString('en-IN');
+const LV=[`10|Budget|Ask for sponsor or in-kind support and negotiate every vendor quote
+6|Budget|Use DIY or reused items for decor, printing and favours; pick an off-peak day or time`,
+`10|Budget|Negotiate package deals (venue + catering + decor)
+6|Budget|Keep 10% contingency and track spending every week`,
+`12|Budget|Hire a professional planner or agency
+8|Budget|Book top-rated vendors early for peak dates and visit their past work`,
+`16|Budget|Hire a full-service planner and hold a backup venue
+8|Budget|Arrange VIP guest concierge, private security and premium hospitality
+3|Budget|Run a full dress rehearsal with all vendors`];
+function lvCalc(){const lv=+$('budget').value;S.lv=lv;S.lvn=LN[lv];S.note=`<b>${LN[lv]} level.</b> Tasks, team and venues below are tuned to ${S.guests} guests in ${S.city}.`}
+function extra(){let x=LV[S.lv];if(S.guests>=1000)x+='\n10|Permits|Apply early for large-gathering permission; arrange doctors and an ambulance';if(S.guests>=500)x+='\n6|Safety|Plan crowd flow: entry gates, barricades, extra security and parking staff';if(S.guests<=50)x+='\n8|Planning|Small group: pick an intimate venue and add personal touches';if(S.dur>=12)x+='\n6|Staff|Plan staff shifts, meals and rest areas for a long event';return x}
+const fill=(el,a)=>el.innerHTML=a.map(x=>`<option>${x}</option>`).join('');
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+fill($('eventType'),Object.keys(E));fill($('city'),CITIES);
+const d=new Date();d.setMonth(d.getMonth()+6);$('eventDate').value=d.toISOString().slice(0,10);
+function updateForm(){const e=E[$('eventType').value];$('label1').textContent=e.l1;$('label2').textContent=e.l2;fill($('field1'),e.o1.split(','));fill($('field2'),e.o2.split(','))}
+function showTab(id,b){document.querySelectorAll('.panel,.tab').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');b.classList.add('active')}
+function generatePlan(){
+  const type=$('eventType').value,e=E[type];let city=$('city').value;if(city=='Other City'&&$('cc').value.trim())city=$('cc').value.trim();
+  S={type,e,city,cm:CM[$('city').value],name:$('eventName').value.trim()||type,guests:Math.max(5,+$('guests').value||200),st:$('st').value||'10:00',dur:+$('dur').value,date:$('eventDate').value,t1:$('field1').value,t2:$('field2').value};
+  lvCalc();$('genBtn').disabled=true;$('loading').classList.add('active');$('results').classList.remove('active');
+  setTimeout(()=>{$('loading').classList.remove('active');$('results').classList.add('active');$('genBtn').disabled=false;
+    $('resTitle').textContent=S.name;$('pills').innerHTML=[type,city,S.guests+' guests',S.lvn,S.dur+' hrs',S.t1].map(x=>`<span class="pill">${x}</span>`).join('');
+    buildList();buildSched();buildRoles();buildVenues();$('results').scrollIntoView({behavior:'smooth'})},700)}
+function rows(s){return s.split('\n').map(l=>l.split('|'))}
+function buildList(){
+  S.items=rows(U+'\n'+S.e.x+'\n'+extra()).map(r=>({w:+r[0],c:r[1],t:r[2]})).sort((a,b)=>b.w-a.w);
+  const cats=[...new Set(S.items.map(i=>i.c))];
+  $('checklist').innerHTML=`<div class="note">${S.note}<br>${S.items.length} tasks for your ${S.type.toLowerCase()} in ${S.city}, dated back from ${new Date(S.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}. Tick tasks as you finish them. Progress is saved in this browser.</div>
+  <div class="bar"><span id="pt"></span><span><select id="cf" onchange="drawList()"><option value="">All categories</option>${cats.map(c=>`<option>${c}</option>`).join('')}</select> <button class="btn2" onclick="window.print()">Print / Save PDF</button></span></div><div class="prog"><i id="pb"></i></div><div id="li"></div>`;drawList()}
+function key(i){return 'ew|'+S.type+'|'+i.w+i.t.slice(0,18)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v?localStorage.setItem(k,1):localStorage.removeItem(k)}catch(e){}}
+function drawList(){const f=$('cf').value,now=new Date(),d0=new Date(S.date);
+  $('li').innerHTML=S.items.map((i,n)=>({i,n})).filter(o=>!f||o.i.c==f).map(({i,n})=>{const dd=new Date(d0);dd.setDate(dd.getDate()-i.w*7);const dn=ls(key(i)),late=!dn&&dd<now;
+    return `<div class="item ${dn?'done':''}"><div class="check ${dn?'done':''}" onclick="tick(${n})"></div><div class="item-body"><div class="phase">${i.w>0?i.w+' wk before':i.w==0?'Event day':(-i.w)+' wk after'}</div><span class="cat">${i.c}</span><h4>${i.t}</h4><p class="${late?'late':''}">${dd.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}${late?' · overdue':''}</p></div></div>`}).join('');prog()}
+function tick(n){const i=S.items[n];ls(key(i),!ls(key(i)));drawList()}
+function prog(){const x=S.items.filter(i=>ls(key(i))).length;$('pt').textContent=x+' of '+S.items.length+' done';$('pb').style.width=100*x/S.items.length+'%'}
+const tl=(t,a,b)=>`<div class="item"><div class="time">${t}</div><div class="item-body"><h4>${a}</h4><p>${b}</p></div></div>`;
+function tm(m){m=((Math.round(m/5)*5)%1440+1440)%1440;const h=Math.floor(m/60);return ((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+' '+(h<12?'AM':'PM')}
+function buildSched(){
+  let r=rows(S.e.s);const D=S.dur*60,p=S.st.split(':').map(Number),a=p[0]*60+p[1];
+  if(S.dur<=3&&r.length>4)r=[r[0],r[1],r[r.length-2],r[r.length-1]];
+  if(S.dur>=6)r.splice(Math.floor(r.length/2),0,['','Meal break','Lunch or dinner service. Allow 45 minutes.']);
+  const st=D/r.length;
+  let o=`<div class="note">Built for a <b>${S.dur}-hour</b> ${S.type.toLowerCase()} from <b>${tm(a)}</b> to <b>${tm(a+D)}</b>${a+D>=1440?' (next day)':''}. ${S.dur<=3?'Short event: keep speeches and changes brief.':S.dur>=12?'Long event: plan meals, rest areas and staff shifts.':'Keep a 10-minute buffer between items.'} Setup and pack-up are covered in the checklist.</div>`;
+  r.forEach((x,i)=>o+=tl(tm(a+i*st)+' to '+tm(a+(i+1)*st),x[1],x[2]));
+  $('schedule').innerHTML=o}
+function buildRoles(){
+  const n=Math.max(4,Math.ceil(S.guests/20)),ex=[],T={Destination:['Travel and stay coordinator','Flights, transfers and room allocation','Travel Desk'],'Surprise Party':['Surprise coordinator','Keeps the secret and times the guest of honour\'s arrival','Close Friend'],'Kids Theme':['Kids activity handler','Games, child safety and parent communication','Entertainer / Helper'],'Online / Hybrid':['Online platform moderator','Streams, chat, breakout rooms and tech help','Tech Moderator'],'Awards Night':['Anchor and awards coordinator','Script, winners list and trophies','Event Host'],'Sports Fest':['Sports and referee coordinator','Fixtures, grounds, referees and first aid','Sports Head'],'Full (Mehendi+Sangeet+Wedding+Reception)':['Function-wise coordinators','One lead per function so rituals never clash','Family Coordinators']};
+  if(S.guests>=500)ex.push(['Security and crowd control','Entry gates, barricades, parking and emergency exits','Security Lead']);
+  if(S.guests>=200)ex.push(['Registration and help desk','Check-in, guest list, badges and queries','Desk Team']);
+  if(S.lv>=2)ex.push(['Guest concierge and VIP desk','Welcome, seating and special care for VIPs','Hospitality Lead']);
+  if(S.lv==0)ex.push(['Volunteers and DIY team','Cost-saving jobs: decor, printing and setup','Friends / Volunteers']);
+  if(S.dur>=12)ex.push(['Shift planner','Two or three staff shifts with meals and rest','Operations Lead']);
+  [S.t1,S.t2].forEach(t=>T[t]&&ex.push(T[t]));
+  const h=['volunteers and friends share the work.','a mix of volunteers and a few paid vendors.','a professional planner with trained staff.','a full-service planner with dedicated staff for every area.'][S.lv];
+  $('roles').innerHTML=`<div class="note">Suggested team: about <b>${n} staff or volunteers</b> for ${S.guests} guests (1 per 20). ${LN[S.lv]} level means ${h}</div><div class="rgrid">`+rows(S.e.ro).concat(ex).map(r=>`<div class="item"><div class="item-body"><h4>${r[0]}</h4><p>${r[1]}</p><span class="role-tag">${r[2]}</span></div></div>`).join('')+'</div>'}
+function buildVenues(){
+  const list=(V[$('city').value]||'').split(';').filter(Boolean).map(x=>x.split('~')),big=S.guests>=1000,small=S.guests<=100;
+  const sc=v=>(S.e.v.includes(v[2])?0:10)+PF[S.lv].indexOf(v[2])-((big&&'CAO'.includes(v[2]))||(small&&'HP'.includes(v[2]))?3:0);
+  const ok=list.map(v=>({v,s:sc(v)})).sort((a,b)=>a.s-b.s).filter((x,i)=>x.s<10||i<3).map(x=>x.v);
+  const W={H:'Ballrooms with in-house catering and rooms for guests, so logistics are easy.',P:'Heritage setting with rich ambience. Check capacity, noise curfew and vendor rules.',C:'Large halls with built-in AV, registration space and parking.',O:'Open grounds with a flexible layout. Plan weather backup, power, toilets and permits.',A:'Fixed stage and seating, good for shows and large audiences.'};
+  const fit=t=>{let x=big?('CAO'.includes(t)?'Good fit for a large crowd of '+S.guests+'.':'Confirm the main hall can hold '+S.guests+' guests.'):small?('HP'.includes(t)?'Intimate setting that suits '+S.guests+' guests.':'May be bigger than needed. Ask for a smaller hall.'):'Ask for a hall sized for '+S.guests+' guests.';
+    if(S.lv==0&&'HP'.includes(t))x+=' Ask for weekday or off-peak rates.';if(S.lv>=2&&'OA'.includes(t))x+=' Add decor and comfort setup for a premium feel.';if(S.dur>=12&&'HPC'.includes(t))x+=' Check late-night timing rules.';return x};
+  $('vendors').innerHTML=`<div class="note">Venues in <b>${S.city}</b> for your ${S.type.toLowerCase()}, ranked for ${S.guests} guests and the ${LN[S.lv]} level. Confirm availability and pricing directly with each venue.</div><div class="vgrid">`+ok.map(v=>`<div class="vcard"><h4>${v[0]}</h4><div class="vmeta"><span class="vtag price">${VT[v[2]]}</span><span class="vtag">${v[1]}</span></div><p class="why">${W[v[2]]}</p><div class="fit">${fit(v[2])}</div><button class="btn2" onclick="mp(this,'${v[0]}')">Show map</button><a class="btn2" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(v[0]+' '+S.city)}">Directions</a></div>`).join('')+`</div><p style="margin-top:1rem"><a class="btn2" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent('event venues in '+S.city)}">Search more venues on Google Maps</a></p>`}
+function mp(b,n){const p=b.parentNode,f=p.querySelector('iframe');if(f){f.remove();b.textContent='Show map';return}p.insertAdjacentHTML('beforeend',`<iframe loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(n+' '+S.city)}&output=embed"></iframe>`);b.textContent='Hide map'}
+function pick(t){$('eventType').value=t;updateForm();$('planner').scrollIntoView({behavior:'smooth'})}
+updateForm();
+</script>
+</body>
+</html>
